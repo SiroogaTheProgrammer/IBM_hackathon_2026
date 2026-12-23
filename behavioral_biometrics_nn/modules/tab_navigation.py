@@ -17,6 +17,7 @@ WARMUP_TRANSITIONS = 8
 LAPLACE_ALPHA = 1.0
 SURPRISE_CAP_BITS = 6.0       # -log2(p) at p ~= 0.015
 OUT_OF_ORDER_PROB = 0.05
+MAX_DWELL_HISTORY = 500        # per tab; bounds memory in long sessions
 STICKY_TICKS = 3               # keep the last score alive this many quiet ticks
 
 
@@ -33,7 +34,9 @@ class TabNavigationModule(RiskModule):
 
     def reset(self) -> None:
         self.transitions: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
-        self.dwell: dict[str, list[float]] = defaultdict(list)
+        self.dwell: dict[str, deque[float]] = defaultdict(
+            lambda: deque(maxlen=MAX_DWELL_HISTORY)
+        )
         self.recent: deque[str] = deque(maxlen=self.entropy_window)
         self.n_transitions = 0
         self.prev_tab: str | None = None

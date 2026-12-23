@@ -7,6 +7,7 @@ network's 32-feature input shape, so the Siamese encoder is never retrained.
 
 from __future__ import annotations
 
+import math
 from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass, field
 
@@ -26,6 +27,12 @@ class ModuleResult:
     detail: dict = field(default_factory=dict)
 
     def __post_init__(self):
+        # NaN compares False against every threshold, so an unchecked NaN would
+        # reset the escalation streak. Treat an uncomputable risk as maximal.
+        if not math.isfinite(self.risk_score):
+            self.risk_score = 1.0
+        if not math.isfinite(self.confidence):
+            self.confidence = 0.0
         self.risk_score = float(min(max(self.risk_score, 0.0), 1.0))
         self.confidence = float(min(max(self.confidence, 0.0), 1.0))
 

@@ -77,7 +77,7 @@ if __name__ == "__main__":
 
         # Load model
         model = InteractionAutoencoder(input_dim)
-        model.load_state_dict(torch.load(model_path))
+        model.load_state_dict(torch.load(model_path, weights_only=True))
 
         # Compute stats
         param_count = count_parameters(model)

@@ -7,7 +7,7 @@ import torch.nn as nn
 import torch.optim as optim
 from torch.utils.data import DataLoader, TensorDataset
 from sklearn.preprocessing import StandardScaler
-import joblib
+from safe_scaler import save_scaler
 
 # -----------------------------
 # Autoencoder (your architecture)
@@ -106,7 +106,7 @@ def train_autoencoder(user_id, data, feature_cols, scaler, epochs=50, batch_size
     torch.save(model.state_dict(), f"./ML_Models/keystrokes_model_{user_id}.pth")
 
     # Save scaler with keystroke suffix
-    joblib.dump(scaler, f"./ML_Models/scaler_{user_id}_keystroke.pkl")
+    save_scaler(scaler, f"./ML_Models/scaler_{user_id}_keystroke.json")
 
     # Save feature columns with keystroke suffix
     with open(f"./ML_Models/features_{user_id}_keystroke.json", "w") as f:

@@ -76,7 +76,12 @@ class KeystrokeModule(RiskModule):
         if len(dwells) < MIN_KEYS_PER_WINDOW:
             return self.inactive(f"only {len(dwells)} keystrokes (need {MIN_KEYS_PER_WINDOW})")
 
-        corrections = sum(1 for k in keys if str(k.get("key", "")) in CORRECTION_KEYS)
+        # The browser sends only a correction flag, never which key was pressed.
+        # The "key" name is still accepted for recorded/offline telemetry.
+        corrections = sum(
+            1 for k in keys
+            if k.get("correction") is True or str(k.get("key", "")) in CORRECTION_KEYS
+        )
         # Previously scaled to 2x MIN_KEYS_PER_WINDOW, which needed ~8 keys/s
         # (near 90 WPM) before the module ever reached full authority - most
         # normal typing bursts stayed diluted to a fraction of its weight in

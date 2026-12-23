@@ -5,7 +5,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 from sklearn.preprocessing import StandardScaler
-import joblib
+from safe_scaler import load_scaler
 
 class InteractionAutoencoder(nn.Module):
     def __init__(self, input_dim):
@@ -51,7 +51,7 @@ def test_autoencoder(user_id, test_dir):
 
     model_path = f"./ML_Models/autoencoder_user_{user_id}_test.pth"
     feature_path = f"./ML_Models/feature_cols_{user_id}.json"
-    scaler_path = f"./ML_Models/scaler_{user_id}.pkl"
+    scaler_path = f"./ML_Models/scaler_{user_id}.json"
 
     if not os.path.exists(model_path):
         print("Model not found.")
@@ -66,7 +66,7 @@ def test_autoencoder(user_id, test_dir):
     with open(feature_path, "r") as f:
         feature_cols = json.load(f)
 
-    scaler = joblib.load(scaler_path)
+    scaler = load_scaler(scaler_path)
 
     user_dfs = []
     for file_name in os.listdir(test_dir):
@@ -88,7 +88,7 @@ def test_autoencoder(user_id, test_dir):
 
     input_dim = test_data.shape[1]
     model = InteractionAutoencoder(input_dim)
-    model.load_state_dict(torch.load(model_path))
+    model.load_state_dict(torch.load(model_path, weights_only=True))
     model.eval()
 
     test_tensor = torch.tensor(test_data)

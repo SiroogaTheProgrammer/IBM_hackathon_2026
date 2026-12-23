@@ -23,6 +23,7 @@ export type SafeLinkProps = {
  *   "http(s)…"  → genuine external link, opened in a new tab
  *   "#"         → placeholder, clickable but inert
  *   "#section"  → in-page anchor, left to the browser
+ *   other       → inert, like "#"
  */
 export default function SafeLink({
   href,
@@ -30,7 +31,7 @@ export default function SafeLink({
   children,
   traceId,
 }: SafeLinkProps) {
-  if (href.startsWith("/")) {
+  if (href.startsWith("/") && !href.startsWith("//")) {
     return (
       <Link href={href} className={className} data-trace={traceId}>
         {children}
@@ -52,7 +53,8 @@ export default function SafeLink({
     );
   }
 
-  if (href === "#") {
+  // Anything that is not a known-safe shape (e.g. `javascript:`) is inert too.
+  if (href === "#" || !href.startsWith("#")) {
     return (
       <a
         href="#"

@@ -1,4 +1,5 @@
 numpy>=1.26
 scikit-learn>=1.4
 lightgbm>=4.3
-torch>=2.2
+# >=2.6: older torch.load(weights_only=True) allows code execution (CVE-2025-32434)
+torch>=2.6

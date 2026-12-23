@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Stroke encoder for continuous impostor detection \u2014 TS feature extraction + TensorFlow.js training on SapiMouse.",
+  "description": "Stroke encoder for continuous impostor detection — TS feature extraction + TensorFlow.js training on SapiMouse.",
   "engines": {
     "node": ">=20"
   },
@@ -25,5 +25,8 @@
   "devDependencies": {
     "@types/node": "^22.10.2",
     "typescript": "^5.7.2"
+  },
+  "overrides": {
+    "adm-zip": "^0.6.1"
   }
 }

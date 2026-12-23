@@ -74,7 +74,7 @@ class FeatureScaler:
 
     @classmethod
     def load(cls, path) -> "FeatureScaler":
-        data = np.load(path)
+        data = np.load(path, allow_pickle=False)
         scaler = cls(clip=float(data["clip"]))
         scaler.mean_ = data["mean"]
         scaler.scale_ = data["scale"]
@@ -325,7 +325,9 @@ def load_base_model(directory):
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
 
     encoder = SiameseEncoder(meta["input_dim"], meta["embedding_dim"])
-    weights = torch.load(directory / "encoder.pt", map_location="cpu")
+    # weights_only / allow_pickle=False: a swapped artifact file must not be able
+    # to execute code when it is loaded.
+    weights = torch.load(directory / "encoder.pt", map_location="cpu", weights_only=True)
     if isinstance(weights, dict) and "state_dict" in weights:
         encoder.load_state_dict(weights["state_dict"])
     else:
@@ -333,6 +335,6 @@ def load_base_model(directory):
     encoder.eval()
 
     scaler = FeatureScaler.load(directory / "scaler.npz")
-    background = np.load(directory / "background_embeddings.npy")
-    background_users = np.load(directory / "background_users.npy", allow_pickle=True).astype(str)
+    background = np.load(directory / "background_embeddings.npy", allow_pickle=False)
+    background_users = np.load(directory / "background_users.npy", allow_pickle=False).astype(str)
     return encoder, scaler, background, background_users, meta

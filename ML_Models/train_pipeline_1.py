@@ -7,7 +7,7 @@ import torch.nn as nn
 import torch.optim as optim
 from torch.utils.data import DataLoader, TensorDataset
 from sklearn.preprocessing import StandardScaler
-import joblib
+from safe_scaler import save_scaler
 
 class InteractionAutoencoder(nn.Module):
     def __init__(self, input_dim):
@@ -84,7 +84,7 @@ def train_autoencoder(user_id, data_matrix, feature_cols, scaler, epochs=50, bat
     with open(f"./ML_Models/feature_cols_{user_id}.json", "w") as f:
         json.dump(feature_cols, f)
 
-    joblib.dump(scaler, f"./ML_Models/scaler_{user_id}.pkl")
+    save_scaler(scaler, f"./ML_Models/scaler_{user_id}.json")
 
     print(f"Saved model, feature columns, and scaler for user {user_id}\n")
 

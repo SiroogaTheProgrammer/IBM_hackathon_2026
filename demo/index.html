@@ -447,13 +447,18 @@ addEventListener("wheel", e => {
   buffer.push({t: stamp(), x: e.clientX, y: e.clientY,
                button: "Scroll", state: e.deltaY < 0 ? "Up" : "Down"});
 }, {passive: true});
-addEventListener("keydown", e => { if (!keyDown[e.key]) keyDown[e.key] = stamp(); });
+// Privacy: only timing leaves this page. Which key was pressed is reduced to
+// "was it a correction key", so typed text can never be rebuilt from telemetry.
+const isPasswordField = e => e.target instanceof HTMLInputElement && e.target.type === "password";
+addEventListener("keydown", e => {
+  if (!isPasswordField(e) && !keyDown[e.code]) keyDown[e.code] = stamp();
+});
 addEventListener("keyup", e => {
-  const down = keyDown[e.key];
+  const down = keyDown[e.code];
   if (down === undefined) return;
-  delete keyDown[e.key];
+  delete keyDown[e.code];
   const up = stamp();
-  keyBuffer.push({key: e.key, dwell: (up - down) * 1000,
+  keyBuffer.push({correction: e.key === "Backspace" || e.key === "Delete", dwell: (up - down) * 1000,
                   flight: lastKeyUp === null ? 0 : (down - lastKeyUp) * 1000});
   lastKeyUp = up;
 });
@@ -660,7 +665,9 @@ fetch("/api/config").then(r => r.json()).then(c => {
 });
 
 $("resetBtn").onclick = async () => {
-  await fetch("/api/reset", {method: "POST"});
+  await fetch("/api/reset", {
+    method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"
+  });
   history = []; warmTicks = 0; tickLog = []; selectedLogTick = null;
   $("banner").style.display = "none";
   $("riskBig").textContent = "—"; drawChart(0.8); renderLog();

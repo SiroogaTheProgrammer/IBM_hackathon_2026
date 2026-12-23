@@ -3,7 +3,7 @@ import json
 import torch
 import numpy as np
 import pandas as pd
-import joblib
+from safe_scaler import load_scaler
 from torch import nn
 
 # -----------------------------
@@ -53,17 +53,17 @@ def preprocess_user_data(df, feature_cols, scaler):
 def compute_error(model_user_folder, data_user):
     model_path = f"./ML_Models/autoencoder_user_{model_user_folder}_test.pth"
     feature_path = f"./ML_Models/feature_cols_{model_user_folder}.json"
-    scaler_path = f"./ML_Models/scaler_{model_user_folder}.pkl"
+    scaler_path = f"./ML_Models/scaler_{model_user_folder}.json"
 
     with open(feature_path, "r") as f:
         feature_cols = json.load(f)
 
-    scaler = joblib.load(scaler_path)
+    scaler = load_scaler(scaler_path)
 
     processed = preprocess_user_data(data_user, feature_cols, scaler)
 
     model = InteractionAutoencoder(processed.shape[1])
-    model.load_state_dict(torch.load(model_path))
+    model.load_state_dict(torch.load(model_path, weights_only=True))
     model.eval()
 
     x = torch.tensor(processed)

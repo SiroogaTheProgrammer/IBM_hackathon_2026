@@ -108,7 +108,9 @@ class LiveSession:
         self.embeddings: deque[np.ndarray] = deque(maxlen=warmup_size)
         self.model: UserRiskModel | None = None
         self.threshold = threshold if threshold is not None else 0.80
-        self.raw_history: list[float] = []
+        # Only the smoothing window is ever read back, so keep just that: memory
+        # and per-tick cost stay constant however long the session runs.
+        self.raw_history: deque[float] = deque(maxlen=max(1, smoothing))
         self.index = 0
         self.streak = 0
         self.escalated = False
@@ -133,6 +135,9 @@ class LiveSession:
         expected = self.encoder.input_dim
         if features.shape[1] != expected:
             raise ValueError(f"expected {expected} features, got {features.shape[1]}")
+        if not np.isfinite(features).all():
+            # One NaN would otherwise poison the gallery or the smoothed risk.
+            raise ValueError("features must be finite")
 
         vector = embed(self.encoder, self.scaler.transform(features))[0]
         self.index += 1

@@ -9,12 +9,17 @@ diluted by silent modules.
 
 from __future__ import annotations
 
+import logging
+from collections import deque
 from dataclasses import asdict, dataclass, field
 
 from .base import ModuleResult, RiskModule
 
 DEFAULT_THRESHOLD = 0.80
 DEFAULT_CYCLES = 3
+HISTORY_LIMIT = 3600  # ~1 h of 1 s ticks
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -51,7 +56,7 @@ class CompositeRiskEngine:
         self.cycles = cycles
         self.streak = 0
         self.escalated = False
-        self.history: list[float] = []
+        self.history: deque[float] = deque(maxlen=HISTORY_LIMIT)
 
     def update(self, telemetry: dict) -> CompositeResult:
         # Adopt the base mouse module's own calibrated per-user threshold
@@ -70,9 +75,11 @@ class CompositeRiskEngine:
         for module in self.modules:
             try:
                 results.append(module.update(telemetry))
-            except Exception as error:  # a broken plugin must not kill the session
+            except Exception:  # a broken plugin must not kill the session
+                # Details go to the server log, not to the client being scored.
+                logger.exception("risk module %s failed", module.plugin_id)
                 results.append(
-                    ModuleResult(module.plugin_id, 0.0, 0.0, "error", {"error": str(error)})
+                    ModuleResult(module.plugin_id, 0.0, 0.0, "error", {"error": "module failed"})
                 )
 
         numerator = 0.0
